@@ -1,4 +1,4 @@
-# TDX 2026 — Design a DevOps Strategy for Multi-Org Implementations
+# Dreamforce 2026 — Design a DevOps Strategy for Multi-Org Implementations
 
 > A production-ready blueprint for repo-driven Salesforce delivery across multiple orgs.
 
@@ -71,8 +71,8 @@ flowchart TB
 
 ```bash
 # 1. Fork and clone the repository
-gh repo fork christopherramm/TDX-2026-Salesforce-DevOps-Multi-Org --clone
-cd TDX-2026-Salesforce-DevOps-Multi-Org
+gh repo fork rammc/Dreamforce-2026-Salesforce-DevOps-Multi-Org --clone
+cd Dreamforce-2026-Salesforce-DevOps-Multi-Org
 
 # 2. Authenticate with your Dev Hub
 sf org login web --set-default-dev-hub --alias devhub
@@ -99,7 +99,7 @@ See [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) for the full walkthrough includin
 ## Repository Structure
 
 ```
-TDX-2026-Salesforce-DevOps-Multi-Org/
+Dreamforce-2026-Salesforce-DevOps-Multi-Org/
 ├── .github/
 │   ├── workflows/
 │   │   ├── validate-pr.yml          # PR validation — runs on every pull request
@@ -227,15 +227,15 @@ See [docs/DECISION-LOG.md](docs/DECISION-LOG.md) for the rationale behind our br
 
 ## About This Session
 
-This repository accompanies the **TrailblazerDX 2026** (TDX) session:
+This repository accompanies the **Dreamforce 2026** session:
 
-> **Design a DevOps Strategy for Multi-Org Implementationss**
+> **Design a DevOps Strategy for Multi-Org Implementations**
 
 The session explores how to structure a single repository to manage metadata across multiple Salesforce orgs — handling shared packages, org-specific overrides, and fan-out deployments through GitHub Actions.
 
 Whether you run two orgs or twenty, the patterns in this blueprint scale from sandbox validation all the way to production delivery.
 
-[TrailblazerDX 2026](https://reg.salesforce.com/flow/plus/tdx26/sessioncatalog/page/catalog/session/1770914049401001a8hh)
+[Dreamforce 2026 Session Catalog](https://reg.salesforce.com/flow/plus/df26/sessioncatalog/page/catalog)
 
 ## References & further reading
 

@@ -83,20 +83,20 @@ sf org login web --set-default-dev-hub --alias devhub
 
 ```bash
 # Fork and clone in one step
-gh repo fork christopherramm/TDX-2026-Salesforce-DevOps-Multi-Org --clone --remote
-cd TDX-2026-Salesforce-DevOps-Multi-Org
+gh repo fork rammc/Dreamforce-2026-Salesforce-DevOps-Multi-Org --clone --remote
+cd Dreamforce-2026-Salesforce-DevOps-Multi-Org
 
 # Verify the remote setup
 git remote -v
-# origin    https://github.com/YOUR-USERNAME/TDX-2026-Salesforce-DevOps-Multi-Org.git (fetch)
-# upstream  https://github.com/christopherramm/TDX-2026-Salesforce-DevOps-Multi-Org.git (fetch)
+# origin    https://github.com/YOUR-USERNAME/Dreamforce-2026-Salesforce-DevOps-Multi-Org.git (fetch)
+# upstream  https://github.com/rammc/Dreamforce-2026-Salesforce-DevOps-Multi-Org.git (fetch)
 ```
 
 If you prefer to create the fork via the GitHub UI, clone your fork afterward:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/TDX-2026-Salesforce-DevOps-Multi-Org.git
-cd TDX-2026-Salesforce-DevOps-Multi-Org
+git clone https://github.com/YOUR-USERNAME/Dreamforce-2026-Salesforce-DevOps-Multi-Org.git
+cd Dreamforce-2026-Salesforce-DevOps-Multi-Org
 ```
 
 ---

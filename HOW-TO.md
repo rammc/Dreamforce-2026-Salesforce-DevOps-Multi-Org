@@ -50,8 +50,8 @@ You also need:
 
 ```bash
 # Fork via GitHub CLI
-gh repo fork rammc/TDX-2026-Salesforce-DevOps-Multi-Org --clone
-cd TDX-2026-Salesforce-DevOps-Multi-Org
+gh repo fork rammc/Dreamforce-2026-Salesforce-DevOps-Multi-Org --clone
+cd Dreamforce-2026-Salesforce-DevOps-Multi-Org
 ```
 
 ### 2.2 Authenticate with Your Dev Hub
