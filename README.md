@@ -235,7 +235,7 @@ The session explores how to structure a single repository to manage metadata acr
 
 Whether you run two orgs or twenty, the patterns in this blueprint scale from sandbox validation all the way to production delivery.
 
-[Dreamforce 2026 Session Catalog](https://reg.salesforce.com/flow/plus/df26/sessioncatalog/page/catalog)
+[Dreamforce 2026](https://reg.salesforce.com/flow/plus/df26/sessioncatalog/page/catalog/session/1779869080023001qS4H)
 
 ## References & further reading
 
