@@ -6,6 +6,10 @@
 #   SF_AUTH_URL       — Salesforce CLI SFDX auth URL for the target org
 #   SLACK_WEBHOOK_URL — (repository secret) Slack incoming webhook for notifications
 #
+# Required repository variable:
+#   SF_DEPLOY_ENABLED — set to 'true' once environments and secrets exist.
+#                       Until then, every job that needs an org is skipped.
+#
 # Required GitHub Environments (with required reviewers for approval gates):
 #   production-eu   — requires reviewer approval before EU production deploy
 #   production-us   — requires reviewer approval before US production deploy
@@ -110,7 +114,7 @@ jobs:
   deploy-core-eu:
     name: "Deploy core -> EU"
     needs: detect-changes
-    if: contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
+    if: vars.SF_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
     runs-on: ubuntu-latest
     environment: production-eu
     steps:
@@ -144,7 +148,7 @@ jobs:
     needs:
       - detect-changes
       - deploy-core-eu
-    if: contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
+    if: vars.SF_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
     runs-on: ubuntu-latest
     environment: production-us
     steps:
@@ -178,7 +182,7 @@ jobs:
     needs:
       - detect-changes
       - deploy-core-us
-    if: contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
+    if: vars.SF_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'core')
     runs-on: ubuntu-latest
     environment: production-apac
     steps:
@@ -216,6 +220,7 @@ jobs:
       - deploy-core-us
       - deploy-core-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'integration') &&
       (needs.deploy-core-apac.result == 'success' || needs.deploy-core-apac.result == 'skipped')
@@ -253,6 +258,7 @@ jobs:
       - detect-changes
       - deploy-integration-eu
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'integration') &&
       needs.deploy-integration-eu.result == 'success'
@@ -290,6 +296,7 @@ jobs:
       - detect-changes
       - deploy-integration-us
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'integration') &&
       needs.deploy-integration-us.result == 'success'
@@ -330,6 +337,7 @@ jobs:
       - deploy-integration-us
       - deploy-integration-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'logic') &&
       (needs.deploy-integration-apac.result == 'success' || needs.deploy-integration-apac.result == 'skipped')
@@ -367,6 +375,7 @@ jobs:
       - detect-changes
       - deploy-logic-eu
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'logic') &&
       needs.deploy-logic-eu.result == 'success'
@@ -404,6 +413,7 @@ jobs:
       - detect-changes
       - deploy-logic-us
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.packages_changed), 'logic') &&
       needs.deploy-logic-us.result == 'success'
@@ -446,6 +456,7 @@ jobs:
       - deploy-logic-us
       - deploy-logic-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.orgs_changed), 'eu') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -491,6 +502,7 @@ jobs:
       - deploy-logic-us
       - deploy-logic-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.orgs_changed), 'us') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -536,6 +548,7 @@ jobs:
       - deploy-logic-us
       - deploy-logic-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-changes.outputs.orgs_changed), 'apac') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -585,6 +598,7 @@ jobs:
       - deploy-logic-apac
       - deploy-org-eu
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       (needs.deploy-org-eu.result == 'success' || needs.deploy-org-eu.result == 'skipped') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -622,6 +636,7 @@ jobs:
       - deploy-logic-apac
       - deploy-org-us
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       (needs.deploy-org-us.result == 'success' || needs.deploy-org-us.result == 'skipped') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -659,6 +674,7 @@ jobs:
       - deploy-logic-apac
       - deploy-org-apac
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       (needs.deploy-org-apac.result == 'success' || needs.deploy-org-apac.result == 'skipped') &&
       (needs.deploy-logic-apac.result == 'success' || needs.deploy-logic-apac.result == 'skipped')
@@ -709,7 +725,7 @@ jobs:
       - smoke-test-eu
       - smoke-test-us
       - smoke-test-apac
-    if: always()
+    if: vars.SF_DEPLOY_ENABLED == 'true' && always()
     runs-on: ubuntu-latest
     steps:
       - name: Generate release summary

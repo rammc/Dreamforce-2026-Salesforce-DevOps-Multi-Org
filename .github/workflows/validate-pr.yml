@@ -4,6 +4,10 @@
 # Required secrets (per environment):
 #   SF_AUTH_URL  — Salesforce CLI SFDX auth URL for the sandbox org
 #
+# Required repository variable:
+#   SF_DEPLOY_ENABLED — set to 'true' once environments and secrets exist.
+#                       Until then, every job that needs an org is skipped.
+#
 # Required GitHub Environments:
 #   eu-sandbox, us-sandbox, apac-sandbox
 # ------------------------------------------------------------------
@@ -26,10 +30,10 @@ jobs:
     name: Detect Changes
     runs-on: ubuntu-latest
     outputs:
-      packages_changed: ${{ steps.detect.outputs.packages_changed }}
-      orgs_changed: ${{ steps.detect.outputs.orgs_changed }}
-      has_shared_changes: ${{ steps.detect.outputs.has_shared_changes }}
-      has_org_changes: ${{ steps.detect.outputs.has_org_changes }}
+      packages_changed: ${{ steps.detect.outputs.affected_packages }}
+      orgs_changed: ${{ steps.detect.outputs.affected_orgs }}
+      has_shared_changes: ${{ steps.detect.outputs.affected_packages != '[]' }}
+      has_org_changes: ${{ steps.detect.outputs.affected_orgs != '[]' }}
       validation_matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout repository
@@ -46,8 +50,8 @@ jobs:
       - name: Build validation matrix
         id: matrix
         run: |
-          ORGS_CHANGED='${{ steps.detect.outputs.orgs_changed }}'
-          HAS_SHARED='${{ steps.detect.outputs.has_shared_changes }}'
+          ORGS_CHANGED='${{ steps.detect.outputs.affected_orgs }}'
+          HAS_SHARED='${{ steps.detect.outputs.affected_packages != '[]' }}'
 
           # If shared packages changed, all orgs need validation
           if [ "$HAS_SHARED" = "true" ]; then
@@ -64,7 +68,7 @@ jobs:
   validate:
     name: "Validate — ${{ matrix.org }}"
     needs: detect-changes
-    if: needs.detect-changes.outputs.validation_matrix != '{"org":[]}'
+    if: vars.SF_DEPLOY_ENABLED == 'true' && needs.detect-changes.outputs.validation_matrix != '{"org":[]}'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -123,7 +127,7 @@ jobs:
     needs:
       - detect-changes
       - validate
-    if: needs.detect-changes.outputs.validation_matrix != '{"org":[]}'
+    if: vars.SF_DEPLOY_ENABLED == 'true' && needs.detect-changes.outputs.validation_matrix != '{"org":[]}'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -230,6 +234,10 @@ jobs:
             body += `| Check | Status |\n|-------|--------|\n`;
             body += `| Validation (dry-run) | ${statusIcon(validateResult)} ${validateResult} |\n`;
             body += `| Apex Tests | ${statusIcon(testResult)} ${testResult} |\n\n`;
+
+            if ('${{ vars.SF_DEPLOY_ENABLED }}' !== 'true') {
+              body += '> Org validation is off. Set the repository variable `SF_DEPLOY_ENABLED` to `true` once environments and secrets are configured.\n\n';
+            }
 
             body += `### Affected Packages\n`;
             if (packagesChanged.length > 0) {

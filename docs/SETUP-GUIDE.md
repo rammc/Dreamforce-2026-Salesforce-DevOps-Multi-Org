@@ -171,36 +171,29 @@ sf org display --target-org apac-scratch --verbose --json | \
 
 Each command outputs a string like `force://PlatformCLI::...@login.salesforce.com`. Copy these values.
 
-### Store as GitHub Secrets
+### Store as GitHub Environment Secrets
 
-Create the following GitHub repository secrets. The secret names must match exactly — they are referenced in the workflow files and `config/org-registry.json`.
-
-```bash
-# Store each auth URL as a GitHub secret
-gh secret set SFDX_AUTH_URL_EU     --body "force://PlatformCLI::YOUR_EU_AUTH_URL"
-gh secret set SFDX_AUTH_URL_US     --body "force://PlatformCLI::YOUR_US_AUTH_URL"
-gh secret set SFDX_AUTH_URL_APAC   --body "force://PlatformCLI::YOUR_APAC_AUTH_URL"
-```
-
-For production orgs, use separate secrets:
+Every environment has its own secret with the same name, `SF_AUTH_URL`. The environments must exist first, so create them as described in [step 5](#5-configure-github-environments), then run:
 
 ```bash
-gh secret set SFDX_AUTH_URL_PROD_EU   --body "force://PlatformCLI::YOUR_PROD_EU_AUTH_URL"
-gh secret set SFDX_AUTH_URL_PROD_US   --body "force://PlatformCLI::YOUR_PROD_US_AUTH_URL"
-gh secret set SFDX_AUTH_URL_PROD_APAC --body "force://PlatformCLI::YOUR_PROD_APAC_AUTH_URL"
+# Sandbox or scratch orgs, used by validate-pr
+gh secret set SF_AUTH_URL --env eu-sandbox   --body "force://PlatformCLI::YOUR_EU_AUTH_URL"
+gh secret set SF_AUTH_URL --env us-sandbox   --body "force://PlatformCLI::YOUR_US_AUTH_URL"
+gh secret set SF_AUTH_URL --env apac-sandbox --body "force://PlatformCLI::YOUR_APAC_AUTH_URL"
+
+# Production orgs, used by the deploy and release workflows
+gh secret set SF_AUTH_URL --env production-eu   --body "force://PlatformCLI::YOUR_PROD_EU_AUTH_URL"
+gh secret set SF_AUTH_URL --env production-us   --body "force://PlatformCLI::YOUR_PROD_US_AUTH_URL"
+gh secret set SF_AUTH_URL --env production-apac --body "force://PlatformCLI::YOUR_PROD_APAC_AUTH_URL"
 ```
 
 ### Complete Secret Reference
 
-| Secret Name | Purpose | Used By |
-|---|---|---|
-| `SFDX_AUTH_URL_EU` | EU sandbox/scratch org authentication | deploy-shared, deploy-org-deltas, validate-pr |
-| `SFDX_AUTH_URL_US` | US sandbox/scratch org authentication | deploy-shared, deploy-org-deltas, validate-pr |
-| `SFDX_AUTH_URL_APAC` | APAC sandbox/scratch org authentication | deploy-shared, deploy-org-deltas, validate-pr |
-| `SFDX_AUTH_URL_PROD_EU` | EU production org authentication | deploy-shared (production), deploy-org-deltas (production) |
-| `SFDX_AUTH_URL_PROD_US` | US production org authentication | deploy-shared (production), deploy-org-deltas (production) |
-| `SFDX_AUTH_URL_PROD_APAC` | APAC production org authentication | deploy-shared (production), deploy-org-deltas (production) |
-| `SLACK_WEBHOOK_URL` | (Optional) Slack notifications | All workflows |
+| Secret Name | Scope | Purpose | Used By |
+|---|---|---|---|
+| `SF_AUTH_URL` | `eu-sandbox`, `us-sandbox`, `apac-sandbox` | Sandbox or scratch org authentication | validate-pr |
+| `SF_AUTH_URL` | `production-eu`, `production-us`, `production-apac` | Production org authentication | deploy-shared, deploy-org-deltas, orchestrate-release |
+| `SLACK_WEBHOOK_URL` | Repository | (Optional) Slack notifications | deploy-shared, deploy-org-deltas, orchestrate-release |
 
 ---
 
@@ -251,6 +244,16 @@ gh api repos/{owner}/{repo}/environments/production-eu \
 }
 EOF
 ```
+
+### Switch On Deployments
+
+The workflows skip every job that needs an org until you turn them on. Once the environments and secrets exist, set this repository variable:
+
+```bash
+gh variable set SF_DEPLOY_ENABLED --body true
+```
+
+Set it to `false` to pause validation and deployments again.
 
 ### Branch Protection
 
@@ -448,6 +451,7 @@ Verify that:
 1. The workflow files are on the `main` branch (GitHub only reads workflows from the default branch).
 2. The `paths` filters in the workflow match the directories you changed.
 3. GitHub Actions is enabled for your repository (**Settings > Actions > General**).
+4. The repository variable `SF_DEPLOY_ENABLED` is `true`. Otherwise all org jobs show as skipped.
 
 ---
 
