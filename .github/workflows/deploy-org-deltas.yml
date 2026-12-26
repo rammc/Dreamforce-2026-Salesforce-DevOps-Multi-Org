@@ -29,7 +29,6 @@ on:
         required: false
         type: boolean
         default: false
-    secrets: inherit
     # Each deploy job runs in a GitHub Environment (production-{region})
     # that provides its own SF_AUTH_URL secret. No per-org secrets needed.
 
