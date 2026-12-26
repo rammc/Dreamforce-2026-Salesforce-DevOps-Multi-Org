@@ -5,6 +5,10 @@
 #   SF_AUTH_URL       — Salesforce CLI SFDX auth URL for the target org
 #   SLACK_WEBHOOK_URL — (repository secret) Slack incoming webhook for notifications
 #
+# Required repository variable:
+#   SF_DEPLOY_ENABLED — set to 'true' once environments and secrets exist.
+#                       Until then, every job that needs an org is skipped.
+#
 # Required GitHub Environments:
 #   production-eu, production-us, production-apac
 # ------------------------------------------------------------------
@@ -89,7 +93,7 @@ jobs:
   deploy:
     name: "Deploy — ${{ matrix.org }}"
     needs: detect-orgs
-    if: needs.detect-orgs.outputs.has_changes == 'true'
+    if: vars.SF_DEPLOY_ENABLED == 'true' && needs.detect-orgs.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -153,7 +157,7 @@ jobs:
     needs:
       - detect-orgs
       - deploy
-    if: needs.deploy.result == 'success'
+    if: vars.SF_DEPLOY_ENABLED == 'true' && needs.deploy.result == 'success'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -192,7 +196,7 @@ jobs:
       - detect-orgs
       - deploy
       - smoke-tests
-    if: always() && needs.detect-orgs.outputs.has_changes == 'true'
+    if: vars.SF_DEPLOY_ENABLED == 'true' && always() && needs.detect-orgs.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Post deployment status to Slack

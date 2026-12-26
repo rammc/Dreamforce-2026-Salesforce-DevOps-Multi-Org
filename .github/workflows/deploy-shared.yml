@@ -6,6 +6,10 @@
 #   SF_AUTH_URL       — Salesforce CLI SFDX auth URL for the target org
 #   SLACK_WEBHOOK_URL — (repository secret) Slack incoming webhook for notifications
 #
+# Required repository variable:
+#   SF_DEPLOY_ENABLED — set to 'true' once environments and secrets exist.
+#                       Until then, every job that needs an org is skipped.
+#
 # Required GitHub Environments:
 #   production-eu, production-us, production-apac
 # ------------------------------------------------------------------
@@ -67,10 +71,8 @@ jobs:
           chmod +x scripts/detect-changes.sh
           scripts/detect-changes.sh "HEAD~1"
 
-          PACKAGES="${{ env.packages_changed || '[]' }}"
-
           # Source the output directly
-          PACKAGES=$(grep 'packages_changed=' "$GITHUB_OUTPUT" 2>/dev/null | tail -1 | cut -d= -f2 || echo '[]')
+          PACKAGES=$(grep '^affected_packages=' "$GITHUB_OUTPUT" 2>/dev/null | tail -1 | cut -d= -f2 || echo '[]')
 
           # Fallback: check each package directory for changes
           if [ "$PACKAGES" = "[]" ] || [ -z "$PACKAGES" ]; then
@@ -96,7 +98,7 @@ jobs:
   deploy-core:
     name: "Deploy core"
     needs: detect-packages
-    if: contains(fromJSON(needs.detect-packages.outputs.packages), 'core')
+    if: vars.SF_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.detect-packages.outputs.packages), 'core')
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 1
@@ -143,6 +145,7 @@ jobs:
       - detect-packages
       - deploy-core
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-packages.outputs.packages), 'integration') &&
       (needs.deploy-core.result == 'success' || needs.deploy-core.result == 'skipped')
@@ -192,6 +195,7 @@ jobs:
       - detect-packages
       - deploy-integration
     if: |
+      vars.SF_DEPLOY_ENABLED == 'true' &&
       always() &&
       contains(fromJSON(needs.detect-packages.outputs.packages), 'logic') &&
       (needs.deploy-integration.result == 'success' || needs.deploy-integration.result == 'skipped')
@@ -241,7 +245,7 @@ jobs:
       - deploy-core
       - deploy-integration
       - deploy-logic
-    if: always()
+    if: vars.SF_DEPLOY_ENABLED == 'true' && always()
     runs-on: ubuntu-latest
     steps:
       - name: Post deployment status to Slack
