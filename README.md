@@ -291,6 +291,10 @@ DCX CTO Germany @ Capgemini | Salesforce CTA | Salesforce MVP
 Built with AI assistance
 This repository was developed with support from AI tools (Claude by Anthropic) for code generation, documentation, and architecture documentation. All content has been reviewed, validated, and curated by the author. The architectural decisions, patterns, and recommendations reflect real-world enterprise experience.
 
+## Release notes
+
+See the [changelog](CHANGELOG.md).
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
